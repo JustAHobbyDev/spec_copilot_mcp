@@ -8,7 +8,7 @@ Local stdio MCP server for Codex that provides:
 ## Quick Start
 
 ```bash
-cd /Users/danielschmidt/Documents/spec_copilot_mcp
+cd <repo-root>
 uv sync --extra dev
 uv run pytest
 ```
@@ -16,21 +16,89 @@ uv run pytest
 ## Run the MCP Server Locally
 
 ```bash
-cd /Users/danielschmidt/Documents/spec_copilot_mcp
+cd <repo-root>
 uv run python spec_copilot_mcp.py
 ```
 
 This runs a stdio MCP server (no HTTP port).
 
+## Spec Standard
+
+`generate_spec` now follows progressive formalization:
+
+- `discovery`: exploration-first spec for surfacing assumptions and unknowns
+- `design`: convergence spec focused on tradeoffs and validation
+- `execution`: implementation-ready spec with explicit contracts and non-goals
+
+Across all phases, the linter enforces explicit separation of:
+
+- `Intent`
+- `Constraints`
+- `Judgment Criteria`
+
+Reference guides:
+
+- `support/specs/spec-style-guide.md`
+- `support/specs/spec-linter-checklist.md`
+- `support/specs/failure-taxonomy.md`
+- `support/specs/codex-spec-standard.md`
+
+## Execution Gate
+
+Use the spec gate to block execution commands unless the spec passes lint:
+
+```bash
+cd <repo-root>
+uv run python -m spec_copilot.gate \
+  --spec-file specs/execution/my-task.md \
+  --phase execution \
+  -- uv run pytest -q
+```
+
+CI also enforces this for `specs/execution/*.md` via:
+
+- `.github/workflows/spec-gate.yml`
+
+## Privacy Constraint
+
+This repository forbids leaking local-environment identifiers in committed content.
+
+- Policy: `AGENTS.md`
+- Enforcement test: `tests/test_privacy_constraints.py`
+
+## Checkpoint Pre-Commit Gate
+
+Install repo hooks once:
+
+```bash
+cd <repo-root>
+./scripts/install-hooks.sh
+```
+
+Behavior on `git commit`:
+
+1. Evaluate staged changes for checkpoint value.
+2. If value threshold is met, auto-create and stage `checkpoints/vX.Y.md`.
+3. Continue commit with the checkpoint included.
+
+Current trigger heuristic:
+
+- large or moderate diff size
+- core implementation or CI workflow changes
+- test surface changes
+- process/spec governance doc changes
+
+If a checkpoint file is already staged, auto-creation is skipped.
+
 ## Register with Codex
 
 ```bash
-cd /Users/danielschmidt/Documents/spec_copilot_mcp
-codex mcp add spec_copilot -- uv run --project /Users/danielschmidt/Documents/spec_copilot_mcp python /Users/danielschmidt/Documents/spec_copilot_mcp/spec_copilot_mcp.py
+cd <repo-root>
+codex mcp add spec_copilot -- uv run --project "$(pwd)" python "$(pwd)/spec_copilot_mcp.py"
 codex mcp list
 ```
 
-Alternative config in `~/.codex/config.toml`:
+Alternative config in `<codex-home>/config.toml`:
 
 ```toml
 [mcp_servers.spec_copilot]
@@ -38,9 +106,9 @@ command = "uv"
 args = [
   "run",
   "--project",
-  "/Users/danielschmidt/Documents/spec_copilot_mcp",
+  "/path/to/spec_copilot_mcp",
   "python",
-  "/Users/danielschmidt/Documents/spec_copilot_mcp/spec_copilot_mcp.py",
+  "/path/to/spec_copilot_mcp/spec_copilot_mcp.py",
 ]
 ```
 

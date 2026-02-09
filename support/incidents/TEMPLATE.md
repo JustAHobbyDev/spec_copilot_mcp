@@ -12,7 +12,7 @@
 - Request ID:
 - First observed timestamp (UTC):
 - Session file:
-  - `/Users/danielschmidt/.codex/sessions/...`
+  - `<codex-home>/sessions/...`
 - Codex config at incident time:
   - model:
   - reasoning effort:
@@ -30,8 +30,8 @@
 ## Evidence Checks Performed
 
 - Checked logs:
-  - `/Users/danielschmidt/.codex/log/codex-tui.log`
-  - `/Users/danielschmidt/.codex/sessions/**/*.jsonl`
+  - `<codex-home>/log/codex-tui.log`
+  - `<codex-home>/sessions/**/*.jsonl`
 - Findings:
   - 
   - 

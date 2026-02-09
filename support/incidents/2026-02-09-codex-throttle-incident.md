@@ -12,7 +12,7 @@
 - Request ID: `0de40192-2cce-451b-a921-f3c5c827aeec`
 - User report captured at: `2026-02-09T20:50:39Z`
 - Session file:
-  - `/Users/danielschmidt/.codex/sessions/2026/02/09/rollout-2026-02-09T14-42-40-019c4424-6142-7542-ba56-fd9b70e7c914.jsonl`
+  - `<codex-home>/sessions/2026/02/09/<session-file>.jsonl`
 - Codex config at incident time:
   - model: `gpt-5.3-codex`
   - reasoning effort: `high`
@@ -30,8 +30,8 @@
 ## Evidence Checks Performed
 
 - Searched Codex runtime logs:
-  - `/Users/danielschmidt/.codex/log/codex-tui.log`
-  - `/Users/danielschmidt/.codex/sessions/**/*.jsonl`
+  - `<codex-home>/log/codex-tui.log`
+  - `<codex-home>/sessions/**/*.jsonl`
 - Result:
   - The exact request ID was present in user-provided text in session history.
   - No additional persisted backend payload with that request ID was found locally.
@@ -63,7 +63,7 @@ Timestamp (UTC):
 Environment:
 - Codex Desktop/CLI
 - Model: gpt-5.3-codex
-- Repo/workspace: /Users/danielschmidt/Documents/spec_copilot_mcp
+- Repo/workspace: <repo-root>
 
 Notes:
 - Local MCP server is stdio and local-only (no outbound API calls in tool logic).

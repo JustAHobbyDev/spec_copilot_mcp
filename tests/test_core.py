@@ -1,3 +1,5 @@
+import pytest
+
 from spec_copilot.core import generate_spec, lint_spec
 
 
@@ -12,18 +14,21 @@ def test_generate_spec_returns_expected_shape() -> None:
     assert "spec_text" in result
     assert "version_hint" in result
     assert result["phase"] == "execution"
+    assert "# Role" in result["spec_text"]
     assert "# Objective" in result["spec_text"]
+    assert "# Judgment Criteria" in result["spec_text"]
     assert "Implement a Kalshi BTC 15m loader." in result["spec_text"]
 
 
-def test_lint_spec_passes_generated_spec() -> None:
+@pytest.mark.parametrize("phase", ["discovery", "design", "execution"])
+def test_lint_spec_passes_generated_spec(phase: str) -> None:
     generated = generate_spec(
         objective="Implement endpoint retries.",
-        phase="design",
+        phase=phase,
         context="Service runs in Kubernetes.",
         constraints="No new external dependencies.",
     )
-    lint = lint_spec(generated["spec_text"], phase="design")
+    lint = lint_spec(generated["spec_text"], phase=phase)
     assert lint["ok"] is True
     assert lint["error_count"] == 0
 
@@ -34,6 +39,6 @@ def test_lint_spec_fails_on_missing_required_sections() -> None:
     assert lint["ok"] is False
     assert lint["error_count"] > 0
     assert any(
-        item["check"] == "required_header:Implementation Plan"
+        item["check"] == "required_header:Role"
         for item in lint["failed_checks"]
     )

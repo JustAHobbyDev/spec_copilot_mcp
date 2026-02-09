@@ -10,18 +10,43 @@ PHASE_GUIDANCE = {
     "execution": "Translate plan into concrete implementation and validation steps.",
 }
 
-REQUIRED_HEADERS = [
-    "Objective",
-    "Phase",
-    "Context",
-    "Constraints",
-    "Assumptions",
-    "Scope",
-    "Implementation Plan",
-    "Validation Plan",
-    "Acceptance Criteria",
-    "Risks",
-]
+PHASE_HEADERS = {
+    "discovery": [
+        "Role",
+        "Intent",
+        "Context",
+        "Constraints",
+        "Output Request",
+        "Judgment Criteria",
+        "Assumptions",
+        "Open Questions",
+        "Risks",
+    ],
+    "design": [
+        "Role",
+        "Intent",
+        "Current Decisions",
+        "Open Questions",
+        "Constraints",
+        "Candidate Designs",
+        "Validation Plan",
+        "Judgment Criteria",
+    ],
+    "execution": [
+        "Role",
+        "Spec Version",
+        "Objective",
+        "Intent",
+        "Inputs",
+        "Outputs",
+        "Constraints",
+        "Invariants",
+        "Non-Goals",
+        "Edge Cases",
+        "Request",
+        "Judgment Criteria",
+    ],
+}
 
 
 @dataclass(frozen=True)
@@ -51,6 +76,26 @@ def _non_empty_lines(value: str) -> list[str]:
     return [line.rstrip() for line in value.splitlines() if line.strip()]
 
 
+def _parse_sections(spec_text: str) -> dict[str, str]:
+    sections: dict[str, list[str]] = {}
+    current_header: str | None = None
+
+    for raw_line in spec_text.splitlines():
+        line = raw_line.rstrip()
+        if line.startswith("# "):
+            current_header = line[2:].strip()
+            sections.setdefault(current_header, [])
+            continue
+        if current_header is not None:
+            sections[current_header].append(line)
+
+    return {header: "\n".join(body).strip() for header, body in sections.items()}
+
+
+def _bullets(items: list[str]) -> str:
+    return "\n".join(f"- {item}" for item in items)
+
+
 def generate_spec(
     objective: str,
     phase: str,
@@ -68,46 +113,13 @@ def generate_spec(
     context_value = context.strip() or "No additional context provided."
     constraints_value = constraints.strip() or "No explicit constraints provided."
 
-    assumptions = [
-        "Inputs and dependencies are available at implementation time.",
-        "Changes should preserve existing behavior unless explicitly requested.",
-        "Validation can be automated with tests or deterministic checks.",
-    ]
-    scope = [
-        "In scope: the minimum implementation required to satisfy the objective.",
-        "Out of scope: unrelated refactors and speculative platform changes.",
-    ]
-    plan = [
-        "Break down work into discrete, reviewable implementation steps.",
-        "Implement changes with clear file-level ownership.",
-        "Validate with tests and/or executable checks before finalizing.",
-    ]
-    validation = [
-        "Run automated tests that cover core and edge behavior.",
-        "Verify acceptance criteria directly against produced outputs.",
-        "Document residual risks and follow-up actions.",
-    ]
-    criteria = [
-        "All required functionality from the objective is implemented.",
-        "No error-level lint checks remain in the spec.",
-        "Validation evidence is available and reproducible.",
-    ]
-    risks = [
-        "Ambiguity in objective wording may cause scope drift.",
-        "Hidden dependency constraints may block implementation details.",
-        "Insufficient test coverage may miss regressions.",
-    ]
-
-    def _bullets(items: list[str]) -> str:
-        return "\n".join(f"- {item}" for item in items)
-
-    spec_text = "\n".join(
-        [
-            "# Objective",
-            clean_objective,
+    if normalized_phase == "discovery":
+        spec_parts = [
+            "# Role",
+            "You are a research collaborator with strong opinions and permission to speculate.",
             "",
-            "# Phase",
-            f"{normalized_phase}: {PHASE_GUIDANCE[normalized_phase]}",
+            "# Intent",
+            f"We are exploring: {clean_objective}",
             "",
             "# Context",
             context_value,
@@ -115,26 +127,157 @@ def generate_spec(
             "# Constraints",
             constraints_value,
             "",
+            "# Output Request",
+            _bullets(
+                [
+                    "Enumerate design considerations.",
+                    "Identify hidden assumptions.",
+                    "Propose alternative approaches.",
+                    "Flag risks and unknowns.",
+                ]
+            ),
+            "",
+            "# Judgment Criteria",
+            "A good output increases understanding and surfaces non-obvious issues.",
+            "",
             "# Assumptions",
-            _bullets(assumptions),
+            _bullets(
+                [
+                    "Some requirements remain intentionally fuzzy.",
+                    "Unknowns should be surfaced before narrowing scope.",
+                ]
+            ),
             "",
-            "# Scope",
-            _bullets(scope),
-            "",
-            "# Implementation Plan",
-            _bullets(plan),
-            "",
-            "# Validation Plan",
-            _bullets(validation),
-            "",
-            "# Acceptance Criteria",
-            _bullets(criteria),
+            "# Open Questions",
+            _bullets(
+                [
+                    "Which unknowns block convergence to design?",
+                    "Which assumptions are highest risk?",
+                ]
+            ),
             "",
             "# Risks",
-            _bullets(risks),
-            "",
+            _bullets(
+                [
+                    "Premature narrowing may hide better approaches.",
+                    "Unstated constraints can invalidate conclusions.",
+                ]
+            ),
         ]
-    )
+    elif normalized_phase == "design":
+        spec_parts = [
+            "# Role",
+            "You are a systems engineer assisting with design refinement.",
+            "",
+            "# Intent",
+            f"Convert current understanding into a concrete, testable direction for: {clean_objective}",
+            "",
+            "# Current Decisions",
+            _bullets(
+                [
+                    "Accepted assumptions: list what is treated as true for now.",
+                    "Rejected approaches: include reasons and tradeoffs.",
+                ]
+            ),
+            "",
+            "# Open Questions",
+            _bullets(
+                [
+                    "What must be validated before implementation?",
+                    "Which design choice has the highest downside if wrong?",
+                ]
+            ),
+            "",
+            "# Constraints",
+            constraints_value,
+            "",
+            "# Candidate Designs",
+            _bullets(
+                [
+                    "Candidate A: optimize for implementation speed.",
+                    "Candidate B: optimize for robustness and maintainability.",
+                ]
+            ),
+            "",
+            "# Validation Plan",
+            _bullets(
+                [
+                    "Define falsifiable checks per candidate.",
+                    "Run smallest possible experiment to de-risk main unknown.",
+                ]
+            ),
+            "",
+            "# Judgment Criteria",
+            "Prefer explicit assumptions and falsifiability over creativity.",
+            "",
+            "# Context",
+            context_value,
+        ]
+    else:
+        spec_parts = [
+            "# Role",
+            "You are an implementation agent. Do not invent requirements.",
+            "",
+            "# Spec Version",
+            version_hint,
+            "",
+            "# Objective",
+            clean_objective,
+            "",
+            "# Intent",
+            "Implement the objective exactly as specified without inventing requirements.",
+            "",
+            "# Inputs",
+            _bullets(
+                [
+                    f"Data sources/context: {context_value}",
+                    "List formats and update frequency before implementation.",
+                ]
+            ),
+            "",
+            "# Outputs",
+            _bullets(
+                [
+                    "List concrete artifacts produced by this implementation.",
+                    "Define schemas/contracts for each artifact.",
+                ]
+            ),
+            "",
+            "# Constraints",
+            constraints_value,
+            "",
+            "# Invariants",
+            _bullets(
+                [
+                    "Do not violate existing external contracts.",
+                    "All behavior must be reproducible and testable.",
+                ]
+            ),
+            "",
+            "# Non-Goals",
+            _bullets(
+                [
+                    "Unrelated refactors.",
+                    "Speculative feature expansion.",
+                ]
+            ),
+            "",
+            "# Edge Cases",
+            _bullets(
+                [
+                    "Known edge cases to handle must be explicit.",
+                    "Known edge cases to ignore must be explicit.",
+                ]
+            ),
+            "",
+            "# Request",
+            "Produce code and tests that satisfy this specification exactly.",
+            "",
+            "# Judgment Criteria",
+            "Any assumption not stated is an error.",
+        ]
+
+    spec_text = "\n".join(spec_parts + [""])
 
     return {
         "spec_text": spec_text,
@@ -147,12 +290,12 @@ def lint_spec(spec_text: str, phase: str = "execution") -> dict[str, Any]:
     normalized_phase = _normalize_phase(phase)
     checks: list[LintCheck] = []
 
-    lines = _non_empty_lines(spec_text)
-    joined_lower = "\n".join(lines).lower()
+    sections = _parse_sections(spec_text)
+    section_lookup = {name.lower(): body for name, body in sections.items()}
+    required_headers = PHASE_HEADERS[normalized_phase]
 
-    for header in REQUIRED_HEADERS:
-        header_token = f"# {header}".lower()
-        passed = header_token in joined_lower
+    for header in required_headers:
+        passed = header.lower() in section_lookup
         checks.append(
             LintCheck(
                 check=f"required_header:{header}",
@@ -162,13 +305,14 @@ def lint_spec(spec_text: str, phase: str = "execution") -> dict[str, Any]:
             )
         )
 
-    objective_present = bool(lines and lines[0].lower() == "# objective")
+    first_header = next(iter(sections), "")
+    role_first = first_header.lower() == "role"
     checks.append(
         LintCheck(
-            check="objective_first_section",
+            check="role_first_section",
             severity="error",
-            passed=objective_present,
-            details="Objective must be the first section." if not objective_present else "ok",
+            passed=role_first,
+            details="Role must be the first section." if not role_first else "ok",
         )
     )
 
@@ -179,16 +323,21 @@ def lint_spec(spec_text: str, phase: str = "execution") -> dict[str, Any]:
             severity="warning",
             passed=has_min_bullets,
             details="Include at least 8 bullet points across actionable sections." if not has_min_bullets else "ok",
+            )
         )
-    )
 
-    mentions_phase = normalized_phase in joined_lower
+    intent_present = bool(section_lookup.get("intent", "").strip())
+    constraints_present = bool(section_lookup.get("constraints", "").strip())
+    judgment_present = bool(section_lookup.get("judgment criteria", "").strip())
+    separation_ok = intent_present and constraints_present and judgment_present
     checks.append(
         LintCheck(
-            check="phase_mentioned",
-            severity="warning",
-            passed=mentions_phase,
-            details=f"Spec should explicitly mention phase '{normalized_phase}'." if not mentions_phase else "ok",
+            check="intent_constraints_judgment_separation",
+            severity="error",
+            passed=separation_ok,
+            details="Intent, Constraints, and Judgment Criteria sections must all be present and non-empty."
+            if not separation_ok
+            else "ok",
         )
     )
 

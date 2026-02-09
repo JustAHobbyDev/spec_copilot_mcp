@@ -1,0 +1,37 @@
+name: Spec Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  execution-spec-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Sync dependencies
+        run: uv sync --extra dev
+
+      - name: Enforce privacy constraints
+        run: uv run pytest -q tests/test_privacy_constraints.py
+
+      - name: Gate execution specs
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(specs/execution/*.md)
+
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No execution specs found in specs/execution/. Skipping gate."
+            exit 0
+          fi
+
+          for spec in "${files[@]}"; do
+            echo "Gating ${spec}"
+            uv run python -m spec_copilot.gate --spec-file "${spec}" --phase execution
+          done
