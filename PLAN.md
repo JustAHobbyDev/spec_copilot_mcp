@@ -91,6 +91,6 @@ Acceptance criteria:
 
 ## Immediate Next Actions
 
-1. Execute and validate `just workflow-proof`.
-2. Capture evidence and outcome in the next checkpoint.
-3. Revisit M3 tool expansion (`classify_failure`, `log_incident`) after proof review.
+1. Confirm CI parity with local gate behavior after the latest workflow and scope-constraint updates.
+2. Decide whether to start M3 (`classify_failure`, `log_incident`) or hold the current toolset stable.
+3. If M3 is deferred, tag a stable baseline and continue collecting incident/process feedback from real usage.
