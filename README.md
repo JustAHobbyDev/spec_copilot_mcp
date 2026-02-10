@@ -4,6 +4,8 @@ Local stdio MCP server for Codex that provides:
 
 - `generate_spec`
 - `lint_spec`
+- `classify_failure`
+- `log_incident`
 
 ## Quick Start
 
@@ -189,6 +191,40 @@ Output:
 - `failed_checks: list[dict]`
 - `error_count: int`
 - `warning_count: int`
+
+### `classify_failure`
+
+Inputs:
+- `observed_failure: str` (required)
+- `violated_checks: list[str]` (optional)
+- `spec_excerpt: str` (optional)
+
+Output:
+- `category: str` (`A` to `G` from failure taxonomy)
+- `label: str`
+- `confidence: float`
+- `rationale: str`
+- `matched_signals: list[str]`
+
+### `log_incident`
+
+Inputs:
+- `title: str` (required)
+- `observed_error: str` (required)
+- `request_id: str` (optional)
+- `timestamp_utc: str` (optional; ISO8601 preferred)
+- `diagnosis: str` (optional)
+- `model: str` (optional)
+- `workspace: str` (optional, default `<repo-root>`)
+- `additional_notes: list[str]` (optional)
+- `incident_dir: str` (optional, default `support/incidents`)
+
+Output:
+- `ok: bool`
+- `incident_path: str`
+- `category: str`
+- `label: str`
+- `timestamp_utc: str`
 
 ## Example Codex Prompt
 
