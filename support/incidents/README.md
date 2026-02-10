@@ -15,3 +15,5 @@ Use this directory to track Codex incidents that may need escalation.
 4. Keep a support-ready escalation block at the bottom.
 5. If the incident exposed a process failure, record a governance postmortem using:
    - `support/specs/postmortem-template.md`
+6. Follow escalation criteria and MCP workflow steps in:
+   - `support/incidents/runbook.md`
