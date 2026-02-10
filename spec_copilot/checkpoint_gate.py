@@ -79,6 +79,10 @@ def evaluate_checkpoint_value(paths: list[str], stats: list[ChangeStat]) -> Chec
     score = 0
     reasons: list[str] = []
 
+    if "Justfile" in paths:
+        score += 3
+        reasons.append("Justfile changed (workflow control milestone)")
+
     total_line_delta = sum(item.total for item in stats)
     if total_line_delta >= 80:
         score += 2

@@ -9,8 +9,8 @@ Local stdio MCP server for Codex that provides:
 
 ```bash
 cd <repo-root>
-uv sync --extra dev
-uv run python -m pytest
+just sync
+just test
 ```
 
 ## Run the MCP Server Locally
@@ -80,7 +80,9 @@ Behavior on `git commit`:
 
 1. Evaluate staged changes for checkpoint value.
 2. If value threshold is met, auto-create and stage `checkpoints/vX.Y.md`.
-3. Continue commit with the checkpoint included.
+3. Determine pre-commit mode (`auto` => `standard|strict`) from staged files.
+4. Run just checks for the selected mode.
+5. Continue commit only if checks pass.
 
 Current trigger heuristic:
 
@@ -90,6 +92,27 @@ Current trigger heuristic:
 - process/spec governance doc changes
 
 If a checkpoint file is already staged, auto-creation is skipped.
+
+### Commit Mode Rules
+
+- Use `strict` when staged files touch executable logic or control surfaces:
+  - `spec_copilot/`, `spec_copilot_mcp.py`, `tests/`, `scripts/`,
+  - `.github/workflows/`, `Justfile`, `pyproject.toml`, `uv.lock`
+- Use `standard` for docs/checkpoints/planning-only changes.
+- Auto mode defaults to the rule above and is used by git hooks.
+
+Run manually before commit if desired:
+
+```bash
+just precommit-check
+```
+
+Force mode:
+
+```bash
+just precommit-check-standard
+just precommit-check-strict
+```
 
 ## Register with Codex
 

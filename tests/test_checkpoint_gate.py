@@ -21,3 +21,11 @@ def test_evaluate_checkpoint_value_false_for_small_low_impact_changes() -> None:
     decision = evaluate_checkpoint_value(paths, stats)
     assert decision.should_create is False
     assert decision.score < 3
+
+
+def test_evaluate_checkpoint_value_true_when_justfile_changes() -> None:
+    paths = ["Justfile"]
+    stats = [ChangeStat(path="Justfile", added=2, deleted=1)]
+    decision = evaluate_checkpoint_value(paths, stats)
+    assert decision.should_create is True
+    assert any("Justfile changed" in reason for reason in decision.reasons)
