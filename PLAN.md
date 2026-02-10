@@ -15,6 +15,8 @@ Build and operate a reliable local MCP server for Codex that enforces spec-first
 7. Incident capture is implemented (`log_incident`) with support-ready markdown artifacts.
 8. The test suite is currently passing locally.
 9. External consumer-project proof has been executed successfully (interview flow and phase promotions with persisted artifacts).
+10. Throttle/rate-limit classification calibration is implemented with regression tests.
+11. Support escalation runbook and consumer-proof summary artifacts are documented in-repo.
 
 ## Assumptions
 
@@ -85,8 +87,9 @@ Status:
 ### M4: Consumer Workflow Hardening
 
 1. Prove end-to-end interview workflow from an external consumer project root. (Completed)
-2. Calibrate failure classification for throttle/rate-limit incidents and add regression tests.
-3. Add a support escalation runbook for Codex support handoff.
+2. Calibrate failure classification for throttle/rate-limit incidents and add regression tests. (Completed)
+3. Add a support escalation runbook for Codex support handoff. (Completed)
+4. Add a checked-in consumer workflow proof summary artifact. (Completed)
 
 Acceptance criteria:
 1. External root proof artifacts exist for session + phase revisions.
@@ -94,7 +97,18 @@ Acceptance criteria:
 3. Support handoff path is documented and reproducible.
 
 Status:
-1. In progress (consumer-root workflow proof completed; classifier calibration and runbook pending).
+1. Completed.
+
+### M5: Baseline Release and Adoption
+
+1. Cut a stable baseline tag for downstream consumers.
+2. Maintain operator workflow with incident runbook and anomaly policy.
+3. Collect first wave of external project feedback for interview contract refinement.
+
+Acceptance criteria:
+1. Baseline tag exists and references a passing commit.
+2. Incident handling path remains documented and repeatable.
+3. At least one follow-up improvement candidate is recorded from real usage.
 
 ## Constraints
 
@@ -118,6 +132,6 @@ Status:
 
 ## Immediate Next Actions
 
-1. Calibrate failure classification for throttle/rate-limit incidents (for example `429`, `throttle`, `rate limiting`) and add regression tests.
-2. Add a documented escalation runbook showing how to collect and submit incident artifacts to Codex support.
-3. Add a checked-in consumer-proof artifact summary under `support/specs/` so future regressions are easy to detect.
+1. Create and publish baseline tag `v1.0.0`.
+2. Run one full external-project interview workflow periodically to detect regressions early.
+3. Capture first post-baseline feedback and convert it into M5 refinements.
