@@ -67,6 +67,7 @@ def test_interview_tools_over_stdio(tmp_path: Path) -> None:
                 started_result = await session.call_tool(
                     "start_interview",
                     {
+                        "project_root": str(tmp_path),
                         "task_id": "static-blog-generator",
                         "objective": "Build a static blog generator",
                         "layer": "direction",
@@ -129,5 +130,40 @@ def test_interview_tools_over_stdio(tmp_path: Path) -> None:
                 aborted = _extract_payload(aborted_result)
                 assert aborted["status"] == "aborted"
                 assert (tmp_path / aborted["saved_session_path"]).exists()
+
+    anyio.run(_run)
+
+
+def test_start_interview_returns_needs_input_when_project_root_missing(tmp_path: Path) -> None:
+    repo_root = Path(__file__).resolve().parents[1]
+
+    async def _run() -> None:
+        server = StdioServerParameters(
+            command="uv",
+            args=[
+                "run",
+                "--project",
+                str(repo_root),
+                "python",
+                str(repo_root / "spec_copilot_mcp.py"),
+            ],
+            cwd="/",
+        )
+        async with stdio_client(server) as (read_stream, write_stream):
+            async with ClientSession(read_stream, write_stream) as session:
+                await session.initialize()
+                result = await session.call_tool(
+                    "start_interview",
+                    {
+                        "task_id": "missing-root-task",
+                        "objective": "Probe missing project root behavior",
+                        "phase": "discovery",
+                    },
+                )
+                payload = _extract_payload(result)
+                assert payload["status"] == "needs_input"
+                assert payload["session_id"] is None
+                assert payload["active_section"] is None
+                assert payload["missing_fields"] == ["project_root"]
 
     anyio.run(_run)

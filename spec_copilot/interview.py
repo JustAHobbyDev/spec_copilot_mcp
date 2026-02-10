@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import re
+import tempfile
 from typing import Any
 from uuid import uuid4
 
@@ -13,7 +15,25 @@ SCHEMA_VERSION = "1.0"
 PHASE_SEQUENCE = ("discovery", "alignment", "design", "execution")
 TASK_ID_RE = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
 REVISION_FILE_RE = re.compile(r"^v(\d+)\.md$")
-SESSION_INDEX_PATH = Path.cwd().resolve() / ".artifacts" / "interview-session-index.json"
+
+
+def _default_session_index_path() -> Path:
+    env_path = os.getenv("SPEC_COPILOT_SESSION_INDEX_PATH", "").strip()
+    if env_path:
+        return Path(env_path).expanduser().resolve()
+
+    cwd = Path.cwd().resolve()
+    try:
+        probe_dir = cwd / ".artifacts"
+        probe_dir.mkdir(parents=True, exist_ok=True)
+        return probe_dir / "interview-session-index.json"
+    except OSError:
+        fallback = Path(tempfile.gettempdir()).resolve() / "spec-copilot" / ".artifacts"
+        fallback.mkdir(parents=True, exist_ok=True)
+        return fallback / "interview-session-index.json"
+
+
+SESSION_INDEX_PATH = _default_session_index_path()
 
 LAYER_MODE_TO_PHASE = {
     ("direction", "discovery"): "discovery",
@@ -35,9 +55,33 @@ def start_interview(
     constraints: str = "",
     profile_path: str = "",
 ) -> dict[str, Any]:
+    raw_project_root = project_root.strip()
+    if not raw_project_root or raw_project_root == "<repo-root>":
+        return {
+            "schema_version": SCHEMA_VERSION,
+            "session_id": None,
+            "task_id": task_id.strip().lower() if task_id.strip() else task_id,
+            "normalized_phase": None,
+            "required_sections": [],
+            "active_section": None,
+            "question": (
+                "project_root is required. Provide an explicit writable project path "
+                "and call start_interview again."
+            ),
+            "draft_spec_text": "",
+            "status": "needs_input",
+            "missing_fields": ["project_root"],
+            "example_args": {
+                "project_root": "/path/to/target-project",
+                "task_id": task_id,
+                "objective": objective,
+                "phase": phase or "discovery",
+            },
+        }
+
     normalized_phase = _normalize_phase_input(phase=phase, layer=layer, mode=mode)
     validated_task = _validate_task_id(task_id)
-    resolved_root = _resolve_project_root(project_root)
+    resolved_root = _resolve_project_root(raw_project_root)
 
     generated = generate_spec(
         objective=objective,
@@ -443,14 +487,30 @@ def _validate_task_id(task_id: str) -> str:
 
 def _resolve_project_root(project_root: str) -> Path:
     raw = project_root.strip()
-    if not raw or raw == "<repo-root>":
+    if not raw:
+        raise ValueError("project_root must be non-empty and explicitly provided.")
+    if raw == "<repo-root>":
         root = Path.cwd().resolve()
     else:
         candidate = Path(raw)
         root = candidate.resolve() if candidate.is_absolute() else (Path.cwd() / candidate).resolve()
     if not root.exists() or not root.is_dir():
         raise ValueError(f"project_root does not exist or is not a directory: {root}")
+    if not _can_write_artifacts(root):
+        raise ValueError(
+            f"project_root is not writable for session artifacts: {root}. "
+            "Pass a writable project_root."
+        )
     return root
+
+
+def _can_write_artifacts(root: Path) -> bool:
+    try:
+        probe = root / ".artifacts"
+        probe.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        return False
+    return True
 
 
 def _session_path(root: Path, session_id: str) -> Path:

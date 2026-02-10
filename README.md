@@ -246,7 +246,7 @@ Output:
 ### `start_interview`
 
 Inputs:
-- `project_root: str` (optional; defaults to current working directory when omitted, empty, or `<repo-root>`)
+- `project_root: str` (optional; when omitted/empty, tool returns `status=\"needs_input\"` with `missing_fields=[\"project_root\"]` instead of failing transport)
 - `task_id: str` (required)
 - `objective: str` (required)
 - `layer: str` (optional; with `mode`, for example `direction`)

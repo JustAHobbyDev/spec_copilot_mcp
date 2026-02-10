@@ -131,16 +131,18 @@ def test_abort_interview_prevents_further_answers(
         )
 
 
-def test_start_interview_defaults_project_root_to_cwd(
+def test_start_interview_missing_project_root_returns_needs_input(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(interview, "SESSION_INDEX_PATH", tmp_path / ".artifacts" / "session-index.json")
-    started = interview.start_interview(
+    result = interview.start_interview(
+        project_root="",
         task_id="task-a",
         objective="Investigate workflow",
         phase="discovery",
     )
-    session_file = tmp_path / "specs" / "_sessions" / f"{started['session_id']}.json"
-    assert session_file.exists()
+    assert result["status"] == "needs_input"
+    assert result["session_id"] is None
+    assert result["active_section"] is None
+    assert result["missing_fields"] == ["project_root"]
