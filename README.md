@@ -145,6 +145,22 @@ just precommit-check-strict
 
 ## Register with Codex
 
+Preferred one-command deploy/update:
+
+```bash
+cd <repo-root>
+just deploy-codex-mcp
+```
+
+Custom server name:
+
+```bash
+cd <repo-root>
+just deploy-codex-mcp my_custom_name
+```
+
+Equivalent direct CLI command:
+
 ```bash
 cd <repo-root>
 codex mcp add spec_copilot -- uv run --project "$(pwd)" python "$(pwd)/spec_copilot_mcp.py"

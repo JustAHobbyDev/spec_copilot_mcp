@@ -60,3 +60,6 @@ precommit-check-standard:
 
 precommit-check-strict:
     just precommit-check strict
+
+deploy-codex-mcp name="spec_copilot":
+    ./scripts/deploy_codex_mcp.sh --name {{name}}
