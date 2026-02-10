@@ -104,11 +104,17 @@ Status:
 1. Cut a stable baseline tag for downstream consumers.
 2. Maintain operator workflow with incident runbook and anomaly policy.
 3. Collect first wave of external project feedback for interview contract refinement.
+4. Use `kalshi-15m-btc-pipeline` as the canonical external workflow proof target.
+5. Keep MCP schema changes additive-only throughout `v1.0.x`.
 
 Acceptance criteria:
 1. Baseline tag exists and references a passing commit.
 2. Incident handling path remains documented and repeatable.
 3. At least one follow-up improvement candidate is recorded from real usage.
+4. Canonical proof target runs are logged with outcomes and friction points.
+
+Status:
+1. In progress.
 
 ## Constraints
 
@@ -132,6 +138,6 @@ Acceptance criteria:
 
 ## Immediate Next Actions
 
-1. Create and publish baseline tag `v1.0.0`.
-2. Run one full external-project interview workflow periodically to detect regressions early.
-3. Capture first post-baseline feedback and convert it into M5 refinements.
+1. Run the next external-project interview workflow proof against `kalshi-15m-btc-pipeline`.
+2. Record outcomes in `support/specs/m5-feedback-log.md` with impact and priority.
+3. Preserve additive-only MCP contract changes during all `v1.0.x` updates.

@@ -36,3 +36,9 @@
 - Do not implement target product/application code in this repository by default.
 - Allowed default changes: `spec_copilot/`, `specs/`, `support/`, `tests/`, `scripts/`, docs, CI, and related tooling artifacts.
 - Treat new staged files under `implementations/` as out-of-scope and block commits unless explicitly overridden for temporary sandbox work.
+
+## MCP Contract Stability
+
+- For `v1.0.x`, treat MCP tool request/response schemas as additive-only.
+- Do not rename or remove existing MCP fields in `v1.0.x`.
+- Any behavior requiring schema contraction or incompatible shape changes must be deferred to a planned minor/major contract version.
