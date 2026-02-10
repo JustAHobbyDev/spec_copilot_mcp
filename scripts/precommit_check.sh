@@ -22,6 +22,9 @@ if ! just --list >/dev/null 2>&1; then
   exit 2
 fi
 
+# Enforce repository scope (spec tooling only).
+./scripts/enforce_spec_scope.sh
+
 # Always run checkpoint decision logic first (may auto-stage a checkpoint).
 just checkpoint-gate
 

@@ -39,6 +39,9 @@ workflow-sim-command-failure:
 privacy-check:
     uv run python -m pytest -q tests/test_privacy_constraints.py
 
+scope-check:
+    ./scripts/enforce_spec_scope.sh
+
 checkpoint-gate:
     uv run python -m spec_copilot.checkpoint_gate --repo-root .
 

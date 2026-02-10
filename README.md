@@ -85,6 +85,14 @@ This repository forbids leaking local-environment identifiers in committed conte
 - Policy: `AGENTS.md`
 - Enforcement test: `tests/test_privacy_constraints.py`
 
+## Repository Scope Constraint
+
+This repository focuses on spec-tooling and MCP workflow support for other projects.
+
+- Out-of-scope by default: product implementation code inside this repository (for example under `implementations/`).
+- Enforcement: `scripts/enforce_spec_scope.sh` is run during pre-commit.
+- Temporary override (intentional sandbox only): `PRECOMMIT_ALLOW_PRODUCT_IMPL=1`.
+
 ## Checkpoint Pre-Commit Gate
 
 Install repo hooks once:

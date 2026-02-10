@@ -29,3 +29,10 @@
 - Run Python entry points with `uv run ...` rather than invoking `python` directly.
 - Manage dependencies with `uv` commands (`uv sync`, `uv add`, `uv remove`), not `pip` or ad-hoc virtualenv workflows.
 - When adding docs, scripts, or automation commands, prefer `uv`-based examples and execution paths.
+
+## Repository Scope
+
+- This repository's primary purpose is MCP-based spec generation, linting, gating, and workflow tooling for other projects.
+- Do not implement target product/application code in this repository by default.
+- Allowed default changes: `spec_copilot/`, `specs/`, `support/`, `tests/`, `scripts/`, docs, CI, and related tooling artifacts.
+- Treat new staged files under `implementations/` as out-of-scope and block commits unless explicitly overridden for temporary sandbox work.
