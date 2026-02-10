@@ -20,7 +20,7 @@ def test_generate_spec_returns_expected_shape() -> None:
     assert "Implement a Kalshi BTC 15m loader." in result["spec_text"]
 
 
-@pytest.mark.parametrize("phase", ["discovery", "design", "execution"])
+@pytest.mark.parametrize("phase", ["discovery", "alignment", "design", "execution"])
 def test_lint_spec_passes_generated_spec(phase: str) -> None:
     generated = generate_spec(
         objective="Implement endpoint retries.",

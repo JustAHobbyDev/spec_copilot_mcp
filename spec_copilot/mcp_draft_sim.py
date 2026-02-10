@@ -36,14 +36,17 @@ def _prompt_non_empty(prompt: str) -> str:
 def _select_phase(default: str = "execution") -> str:
     print("Select phase:")
     print("  1) discovery")
-    print("  2) design")
-    print("  3) execution")
-    raw = _prompt("Choice 1-3", default="3")
+    print("  2) alignment")
+    print("  3) design")
+    print("  4) execution")
+    raw = _prompt("Choice 1-4", default="4")
     if raw == "1":
         return "discovery"
     if raw == "2":
-        return "design"
+        return "alignment"
     if raw == "3":
+        return "design"
+    if raw == "4":
         return "execution"
     if raw in PHASES:
         return raw
@@ -290,7 +293,9 @@ async def _run_once(
 
         if save_to_phase_dir:
             if resolved_phase == "execution":
-                raise RuntimeError("save_to_phase_dir is only supported for discovery/design phases.")
+                raise RuntimeError(
+                    "save_to_phase_dir is only supported for discovery/alignment/design phases."
+                )
             if not task_id:
                 raise RuntimeError("task_id is required when save_to_phase_dir is enabled.")
             revision_path = _next_revision_path(repo_root, resolved_phase, task_id)
@@ -337,7 +342,7 @@ async def _run(args: argparse.Namespace) -> int:
         phase = phase or _select_phase()
         context = context or _prompt("Context", default="No additional context provided.")
         constraints = constraints or _prompt("Constraints", default="No explicit constraints provided.")
-        if phase in {"discovery", "design"} and not args.save_path:
+        if phase in {"discovery", "alignment", "design"} and not args.save_path:
             save_to_phase_raw = _prompt("Save as phase revision? (y/n)", default="y").lower()
             save_to_phase_dir = save_to_phase_raw not in {"n", "no"}
             if save_to_phase_dir and not task_id:
@@ -353,7 +358,7 @@ async def _run(args: argparse.Namespace) -> int:
     if save_to_phase_dir and args.save_path:
         raise RuntimeError("save_to_phase_dir and save_path are mutually exclusive.")
     if save_to_phase_dir and phase == "execution":
-        raise RuntimeError("save_to_phase_dir is only valid for discovery/design phases.")
+        raise RuntimeError("save_to_phase_dir is only valid for discovery/alignment/design phases.")
     if save_to_phase_dir and not task_id:
         raise RuntimeError("task_id is required when save_to_phase_dir is enabled.")
     if args.max_rounds < 1:
@@ -399,7 +404,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--save-to-phase-dir",
         action="store_true",
-        help="Save discovery/design drafts as versioned phase revisions under specs/<phase>/<task-id>/vN.md.",
+        help="Save discovery/alignment/design drafts as versioned phase revisions under specs/<phase>/<task-id>/vN.md.",
     )
     parser.add_argument(
         "--section-interview",

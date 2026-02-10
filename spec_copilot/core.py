@@ -6,6 +6,7 @@ from typing import Any
 
 PHASE_GUIDANCE = {
     "discovery": "Clarify unknowns, map constraints, and identify viable approaches.",
+    "alignment": "Convert discovery outcomes into clear decision priorities and success boundaries.",
     "design": "Define architecture, interfaces, and implementation boundaries.",
     "execution": "Translate plan into concrete implementation and validation steps.",
 }
@@ -23,6 +24,16 @@ PHASE_HEADERS = {
         "Risks",
     ],
     "design": [
+        "Role",
+        "Intent",
+        "Current Decisions",
+        "Open Questions",
+        "Constraints",
+        "Candidate Designs",
+        "Validation Plan",
+        "Judgment Criteria",
+    ],
+    "alignment": [
         "Role",
         "Intent",
         "Current Decisions",
@@ -163,6 +174,55 @@ def generate_spec(
                     "Unstated constraints can invalidate conclusions.",
                 ]
             ),
+        ]
+    elif normalized_phase == "alignment":
+        spec_parts = [
+            "# Role",
+            "You are a direction-to-design alignment facilitator.",
+            "",
+            "# Intent",
+            f"Convert discovery outcomes into decision-ready priorities for: {clean_objective}",
+            "",
+            "# Current Decisions",
+            _bullets(
+                [
+                    "Decision priorities: what matters most and why.",
+                    "Out-of-bounds options: what should not be pursued further.",
+                ]
+            ),
+            "",
+            "# Open Questions",
+            _bullets(
+                [
+                    "Which unresolved items block design commitment?",
+                    "What evidence is still required before design lock-in?",
+                ]
+            ),
+            "",
+            "# Constraints",
+            constraints_value,
+            "",
+            "# Candidate Designs",
+            _bullets(
+                [
+                    "Candidate A: direction that optimizes speed-to-learn.",
+                    "Candidate B: direction that optimizes implementation reliability.",
+                ]
+            ),
+            "",
+            "# Validation Plan",
+            _bullets(
+                [
+                    "Define concrete checks to select one design direction.",
+                    "Set explicit stop conditions for unresolved ambiguity.",
+                ]
+            ),
+            "",
+            "# Judgment Criteria",
+            "Prefer explicit priorities, tradeoffs, and falsifiability over broad exploration.",
+            "",
+            "# Context",
+            context_value,
         ]
     elif normalized_phase == "design":
         spec_parts = [

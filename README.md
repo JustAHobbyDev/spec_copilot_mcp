@@ -29,6 +29,7 @@ This runs a stdio MCP server (no HTTP port).
 `generate_spec` now follows progressive formalization:
 
 - `discovery`: exploration-first spec for surfacing assumptions and unknowns
+- `alignment`: direction-to-design convergence around priorities and decisions
 - `design`: convergence spec focused on tradeoffs and validation
 - `execution`: implementation-ready spec with explicit contracts and non-goals
 
@@ -170,7 +171,7 @@ args = [
 
 Inputs:
 - `objective: str` (required)
-- `phase: str` (required; `discovery|design|execution`, defaults to `execution` behavior if unknown)
+- `phase: str` (required; `discovery|alignment|design|execution`, defaults to `execution` behavior if unknown)
 - `context: str` (optional)
 - `constraints: str` (optional)
 
@@ -225,6 +226,101 @@ Output:
 - `category: str`
 - `label: str`
 - `timestamp_utc: str`
+
+### `start_interview`
+
+Inputs:
+- `project_root: str` (required)
+- `task_id: str` (required)
+- `objective: str` (required)
+- `layer: str` (optional; with `mode`, for example `direction`)
+- `mode: str` (optional; with `layer`, for example `discovery|alignment`)
+- `phase: str` (optional explicit override: `discovery|alignment|design|execution`)
+- `context: str` (optional)
+- `constraints: str` (optional)
+- `profile_path: str` (optional)
+
+Output:
+- `schema_version: str`
+- `session_id: str`
+- `normalized_phase: str`
+- `required_sections: list[str]`
+- `active_section: str | null`
+- `question: str`
+- `draft_spec_text: str`
+
+### `answer_interview`
+
+Inputs:
+- `session_id: str` (required)
+- `action: str` (required; `answer|skip|revise`)
+- `section: str` (required)
+- `answer: str` (optional, required for `answer`)
+
+Output:
+- `schema_version: str`
+- `session_id: str`
+- `normalized_phase: str`
+- `active_section: str | null`
+- `question: str`
+- `draft_spec_text: str`
+- `remaining_sections: list[str]`
+
+### `get_draft`
+
+Inputs:
+- `session_id: str` (required)
+
+Output:
+- `schema_version: str`
+- `session_id: str`
+- `normalized_phase: str`
+- `draft_spec_text: str`
+
+### `lint_draft`
+
+Inputs:
+- `session_id: str` (required)
+- `fail_on_warning: bool` (optional)
+
+Output:
+- `schema_version: str`
+- `session_id: str`
+- `ok: bool`
+- `phase: str`
+- `normalized_phase: str`
+- `failed_checks: list[dict]`
+- `error_count: int`
+- `warning_count: int`
+- `blocking_sections: list[str]`
+
+### `promote_phase`
+
+Inputs:
+- `session_id: str` (required)
+- `target_phase: str` (required, must be immediate next phase)
+- `save_revision: bool` (optional, default `true`)
+- `promotion_note: str` (optional)
+
+Output:
+- `schema_version: str`
+- `session_id: str`
+- `from_phase: str`
+- `to_phase: str`
+- `saved_revision_path: str`
+- `next_required_sections: list[str]`
+
+### `abort_interview`
+
+Inputs:
+- `session_id: str` (required)
+- `reason: str` (optional)
+
+Output:
+- `schema_version: str`
+- `session_id: str`
+- `status: str`
+- `saved_session_path: str`
 
 ## Example Codex Prompt
 
