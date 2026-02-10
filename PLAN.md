@@ -17,6 +17,7 @@ Build and operate a reliable local MCP server for Codex that enforces spec-first
 9. External consumer-project proof has been executed successfully (interview flow and phase promotions with persisted artifacts).
 10. Throttle/rate-limit classification calibration is implemented with regression tests.
 11. Support escalation runbook and consumer-proof summary artifacts are documented in-repo.
+12. First M5 adoption feedback entry has been recorded for `kalshi-15m-btc-pipeline`.
 
 ## Assumptions
 
@@ -114,7 +115,7 @@ Acceptance criteria:
 4. Canonical proof target runs are logged with outcomes and friction points.
 
 Status:
-1. In progress.
+1. In progress (first canonical target run recorded; transport stability friction under analysis).
 
 ## Constraints
 
@@ -138,6 +139,6 @@ Status:
 
 ## Immediate Next Actions
 
-1. Run the next external-project interview workflow proof against `kalshi-15m-btc-pipeline`.
-2. Record outcomes in `support/specs/m5-feedback-log.md` with impact and priority.
+1. Deep-dive intermittent MCP `Transport closed` friction from canonical target runs and isolate failure boundaries.
+2. Add a brief operator troubleshooting section to reduce recovery time when bridge instability appears.
 3. Preserve additive-only MCP contract changes during all `v1.0.x` updates.
