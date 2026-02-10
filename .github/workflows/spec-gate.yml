@@ -32,6 +32,10 @@ jobs:
           fi
 
           for spec in "${files[@]}"; do
+            if [ "$(basename "${spec}")" = "README.md" ]; then
+              echo "Skipping docs file ${spec}"
+              continue
+            fi
             echo "Gating ${spec}"
             uv run python -m spec_copilot.gate --spec-file "${spec}" --phase execution
             task_id="$(basename "${spec}" .md)"
