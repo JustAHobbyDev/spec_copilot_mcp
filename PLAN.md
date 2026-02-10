@@ -146,6 +146,11 @@ Implementation tasks:
 2. Add migration behavior for existing sessions (read old location if present, write new default location).
 3. Document recommended consumer `.gitignore` entries for `specs/_sessions/` and runtime artifact directories.
 4. Add tests covering default location, opt-in in-project mode, and resume behavior across locations.
+5. Add interview progress visibility API/tooling that returns a checklist tree shaped as `spec type -> sections` with completion status and current active section.
+6. Update interview flow behavior at end-of-section:
+   - after the last required section answer, prompt user to `lint` or `skip lint`
+   - if lint succeeds, or if user skips lint, prompt user to proceed to next phase only when a next phase exists
+   - if no next phase exists, explicitly inform the user the interview workflow is complete
 
 Mirror index implementation details (for execution phase):
 1. Default storage root:
@@ -208,3 +213,5 @@ Open questions (resolved for execution):
 1. Deep-dive intermittent MCP `Transport closed` friction from canonical target runs and isolate failure boundaries.
 2. Add a brief operator troubleshooting section to reduce recovery time when bridge instability appears.
 3. Implement M5 session-artifact hygiene task (external default state location + docs + tests).
+4. Define and implement interview progress checklist output (`spec type -> sections`) for on-demand status visibility.
+5. Implement end-of-section decision prompts (`lint` vs `skip lint`, then conditional next-phase prompt).

@@ -46,6 +46,7 @@ Reference guides:
 - `support/specs/failure-taxonomy.md`
 - `support/specs/postmortem-template.md`
 - `support/specs/codex-spec-standard.md`
+- `<codex-home>/templates/spec-copilot/interview-client-template.md`
 
 ## Execution Gate
 
