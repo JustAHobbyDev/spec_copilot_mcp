@@ -6,21 +6,22 @@ Build and operate a reliable local MCP server for Codex that enforces spec-first
 
 ## Facts
 
-1. The stdio MCP server exists with `generate_spec` and `lint_spec`.
-2. Spec linting and execution gate CLI are implemented.
-3. Governance artifacts exist: style guide, linter checklist, failure taxonomy, postmortem template.
-4. Pre-commit automation exists with checkpoint gating and `just` standard/strict modes.
-5. Privacy constraints are documented and test-enforced.
-6. A throttle incident was captured for support escalation reuse.
-7. Test suite is currently passing locally.
-8. MCP tools `classify_failure` and `log_incident` are implemented with unit tests and tool contracts.
+1. The stdio MCP server now provides spec generation, linting, failure handling, and interview workflow tools.
+2. Progressive phase model currently includes `discovery`, `alignment`, `design`, and `execution`.
+3. Spec linting, execution gate CLI, and phase progression checks are implemented.
+4. Governance artifacts exist: style guide, linter checklist, failure taxonomy, and postmortem template.
+5. Pre-commit automation exists with checkpoint gating and `just` standard/strict modes.
+6. Privacy constraints are documented and test-enforced.
+7. Incident capture is implemented (`log_incident`) with support-ready markdown artifacts.
+8. The test suite is currently passing locally.
+9. External consumer-project proof has been executed successfully (interview flow and phase promotions with persisted artifacts).
 
 ## Assumptions
 
-1. Primary near-term scope is strengthening and proving the current two-tool MCP workflow before adding more tools.
-2. We want spec governance to be mandatory behavior, not optional documentation.
-3. CI should eventually enforce the same quality bar as local strict checks.
-4. [Speculative] Additional MCP tools (`classify_failure`, `log_incident`) are likely useful after end-to-end workflow proof.
+1. Primary near-term scope is hardening and operationalizing the interview-driven MCP workflow for external projects.
+2. Spec governance should remain mandatory behavior, not optional documentation.
+3. CI should continue enforcing parity with local strict checks.
+4. [Speculative] Classification precision and support escalation ergonomics will need iterative tuning with real incidents.
 
 ## Decision Log
 
@@ -36,6 +37,9 @@ Build and operate a reliable local MCP server for Codex that enforces spec-first
 7. Canonical workflow demo task: implement and maintain `workflow-proof` using `specs/execution/workflow-proof.md`.
 8. Use section-by-section interview loops as the primary refinement mechanism for discovery/design drafts.
 9. Enforce phase progression in tooling/CI via `spec_copilot.phase_progression` using execution spec stem as task id (single valid revision per phase minimum).
+10. Interview MCP workflow is first-class with session persistence and lint-gated phase promotion.
+11. `alignment` is a supported intermediate phase between discovery and design.
+12. Repository scope remains spec-tooling for other projects; product implementation is out of scope.
 
 ## Milestones
 
@@ -53,13 +57,16 @@ Acceptance criteria:
 ### M2: End-to-End Workflow Proof
 
 1. Add at least one real execution spec in `specs/execution/`.
-2. Run the full flow: discovery interview -> design interview -> execution gate -> implement scoped change.
+2. Run the full flow: discovery/alignment/design interview -> execution readiness.
 3. Record at least one completed governance cycle using taxonomy + postmortem format (if a failure occurs).
 
 Acceptance criteria:
 1. One concrete task is completed using the full spec gate workflow.
 2. Evidence is stored in repo artifacts (spec, checkpoint, and if applicable postmortem).
 3. Team can repeat the workflow without ad-hoc instructions.
+
+Status:
+1. Completed.
 
 ### M3: Capability Expansion (Completed)
 
@@ -72,12 +79,30 @@ Acceptance criteria:
 2. Tests cover success/failure behavior for new tools.
 3. Governance docs reflect the expanded workflow.
 
+Status:
+1. Completed.
+
+### M4: Consumer Workflow Hardening
+
+1. Prove end-to-end interview workflow from an external consumer project root. (Completed)
+2. Calibrate failure classification for throttle/rate-limit incidents and add regression tests.
+3. Add a support escalation runbook for Codex support handoff.
+
+Acceptance criteria:
+1. External root proof artifacts exist for session + phase revisions.
+2. Throttle incidents classify consistently with explicit test coverage.
+3. Support handoff path is documented and reproducible.
+
+Status:
+1. In progress (consumer-root workflow proof completed; classifier calibration and runbook pending).
+
 ## Constraints
 
 1. Do not leak local environment identifiers in repository content.
 2. Use `uv` as required Python toolchain manager.
 3. Use `just` as primary task runner for repeatable project workflows.
-4. Preserve progressive spec phases: discovery -> design -> execution.
+4. Preserve progressive spec phases: discovery -> alignment -> design -> execution.
+5. Repository output should prioritize spec generation workflows for other projects.
 
 ## Risks
 
@@ -85,6 +110,7 @@ Acceptance criteria:
 2. Governance artifacts can become stale if not used in real tasks.
 3. Spec gate may be bypassed in manual workflows unless reinforced in docs/automation.
 4. [Speculative] Tooling overhead could slow iteration if enforcement is expanded too quickly.
+5. [Speculative] Interview state persistence across heterogeneous project roots may expose edge cases.
 
 ## Open Questions
 
@@ -94,4 +120,4 @@ Acceptance criteria:
 
 1. Calibrate failure classification for throttle/rate-limit incidents (for example `429`, `throttle`, `rate limiting`) and add regression tests.
 2. Add a documented escalation runbook showing how to collect and submit incident artifacts to Codex support.
-3. Define milestone M4 focused on repeated real-world usage feedback and classifier precision.
+3. Add a checked-in consumer-proof artifact summary under `support/specs/` so future regressions are easy to detect.
