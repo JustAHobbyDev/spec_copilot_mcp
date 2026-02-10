@@ -174,3 +174,18 @@ Then call spec_copilot.lint_spec on the generated spec.
 If lint returns any errors, revise and relint until errors are 0.
 Only then implement code changes.
 ```
+
+## End-To-End Workflow Proof
+
+Run the canonical user-flow proof locally:
+
+```bash
+cd <repo-root>
+just workflow-proof
+```
+
+What it does:
+
+1. Generates an execution spec draft and lints it.
+2. Runs the canonical gate against `specs/execution/workflow-proof.md`.
+3. Executes `just check-strict` only if the gate passes.

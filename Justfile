@@ -9,6 +9,9 @@ sync:
 test:
     uv run python -m pytest -q
 
+workflow-proof:
+    uv run python -m spec_copilot.workflow_proof -- -- just check-strict
+
 privacy-check:
     uv run python -m pytest -q tests/test_privacy_constraints.py
 
