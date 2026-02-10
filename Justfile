@@ -12,6 +12,30 @@ test:
 workflow-proof:
     uv run python -m spec_copilot.workflow_proof -- -- just check-strict
 
+mcp-draft-sim:
+    uv run python -m spec_copilot.mcp_draft_sim --interactive --section-interview
+
+mcp-draft-phase task_id phase="discovery":
+    uv run python -m spec_copilot.mcp_draft_sim --interactive --section-interview --phase {{phase}} --task-id {{task_id}} --save-to-phase-dir
+
+phase-progression-gate task_id:
+    uv run python -m spec_copilot.phase_progression --task-id {{task_id}}
+
+workflow-sim:
+    uv run python -m spec_copilot.workflow_sim
+
+workflow-sim-happy:
+    uv run python -m spec_copilot.workflow_sim --scenario happy-path
+
+workflow-sim-lint-failure:
+    uv run python -m spec_copilot.workflow_sim --scenario lint-failure
+
+workflow-sim-gate-failure:
+    uv run python -m spec_copilot.workflow_sim --scenario gate-failure
+
+workflow-sim-command-failure:
+    uv run python -m spec_copilot.workflow_sim --scenario command-failure
+
 privacy-check:
     uv run python -m pytest -q tests/test_privacy_constraints.py
 

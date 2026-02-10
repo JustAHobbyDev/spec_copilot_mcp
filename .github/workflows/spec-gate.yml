@@ -34,4 +34,7 @@ jobs:
           for spec in "${files[@]}"; do
             echo "Gating ${spec}"
             uv run python -m spec_copilot.gate --spec-file "${spec}" --phase execution
+            task_id="$(basename "${spec}" .md)"
+            echo "Checking discovery/design progression for task_id=${task_id}"
+            uv run python -m spec_copilot.phase_progression --task-id "${task_id}"
           done

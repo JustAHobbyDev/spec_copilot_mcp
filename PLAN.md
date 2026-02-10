@@ -33,6 +33,8 @@ Build and operate a reliable local MCP server for Codex that enforces spec-first
 5. Use warning-fail mode (`--fail-on-warning`) only for high-risk or hardening runs.
 6. Complete one more full end-to-end workflow proof before adding new MCP tools (`classify_failure`, `log_incident`).
 7. Canonical workflow demo task: implement and maintain `workflow-proof` using `specs/execution/workflow-proof.md`.
+8. Use section-by-section interview loops as the primary refinement mechanism for discovery/design drafts.
+9. Enforce phase progression in tooling/CI via `spec_copilot.phase_progression` using execution spec stem as task id (single valid revision per phase minimum).
 
 ## Milestones
 
@@ -50,7 +52,7 @@ Acceptance criteria:
 ### M2: End-to-End Workflow Proof
 
 1. Add at least one real execution spec in `specs/execution/`.
-2. Run the full flow: generate -> lint -> gate -> implement scoped change.
+2. Run the full flow: discovery interview -> design interview -> execution gate -> implement scoped change.
 3. Record at least one completed governance cycle using taxonomy + postmortem format (if a failure occurs).
 
 Acceptance criteria:

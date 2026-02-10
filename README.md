@@ -60,6 +60,24 @@ CI also enforces this for `specs/execution/*.md` via:
 
 - `.github/workflows/spec-gate.yml`
 
+## Phase Progression Gate
+
+Before proceeding to execution, enforce iterative discovery/design revisions:
+
+```bash
+cd <repo-root>
+just phase-progression-gate <task-id>
+```
+
+Current progression policy:
+
+1. Discovery requires at least 1 revision file: `specs/discovery/<task-id>/vN.md`
+2. Design requires at least 1 revision file: `specs/design/<task-id>/vN.md`
+3. Latest discovery and design revisions must pass phase-appropriate lint
+4. Section-by-section interview flow is the primary refinement loop inside each revision run
+
+CI enforces this per execution spec, using the execution filename stem as `task-id`.
+
 ## Privacy Constraint
 
 This repository forbids leaking local-environment identifiers in committed content.
@@ -189,3 +207,52 @@ What it does:
 1. Generates an execution spec draft and lints it.
 2. Runs the canonical gate against `specs/execution/workflow-proof.md`.
 3. Executes `just check-strict` only if the gate passes.
+
+## Interactive Workflow Simulation
+
+Run the interactive simulator to test success/failure workflow branches:
+
+```bash
+cd <repo-root>
+just workflow-sim
+```
+
+You can also run scenarios non-interactively:
+
+```bash
+just workflow-sim-happy
+just workflow-sim-lint-failure
+just workflow-sim-gate-failure
+just workflow-sim-command-failure
+```
+
+Each scenario reports expected vs observed outcome and returns non-zero only when behavior does not match the scenario expectation.
+
+## Interactive MCP Drafting Experience
+
+To simulate the real user experience of drafting a spec via MCP tools:
+
+```bash
+cd <repo-root>
+just mcp-draft-sim
+```
+
+This flow starts the stdio MCP server, then:
+
+1. Calls `generate_spec` to get a phase template.
+2. Interrogates you section-by-section for required headers.
+3. Calls `lint_spec` over MCP.
+4. If lint errors remain, asks targeted follow-up questions for failing/missing sections and produces the next revision.
+5. Saves the resulting draft (`.artifacts/mcp-draft/latest-<phase>.md` or phase revision path).
+
+To create iterative phase revisions directly:
+
+```bash
+just mcp-draft-phase <task-id> discovery
+just mcp-draft-phase <task-id> design
+```
+
+These commands save iterative revisions under:
+
+- `specs/discovery/<task-id>/vN.md`
+- `specs/design/<task-id>/vN.md`

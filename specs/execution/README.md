@@ -7,6 +7,7 @@ CI gate behavior:
 - Workflow: `.github/workflows/spec-gate.yml`
 - Each `specs/execution/*.md` file must pass:
   - `uv run python -m spec_copilot.gate --spec-file <file> --phase execution`
+  - `uv run python -m spec_copilot.phase_progression --task-id <execution-file-stem>`
 
 Local gate + execution wrapper example:
 
@@ -18,3 +19,8 @@ uv run python -m spec_copilot.gate \
 ```
 
 If lint fails, the command after `--` is not executed.
+
+Progression reminder:
+
+- Before execution, discovery and design phases must each have at least one revision for the same task id (`specs/<phase>/<task-id>/vN.md`).
+- Use section interview mode to iterate within each phase revision session.
