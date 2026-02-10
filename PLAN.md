@@ -13,6 +13,7 @@ Build and operate a reliable local MCP server for Codex that enforces spec-first
 5. Privacy constraints are documented and test-enforced.
 6. A throttle incident was captured for support escalation reuse.
 7. Test suite is currently passing locally.
+8. MCP tools `classify_failure` and `log_incident` are implemented with unit tests and tool contracts.
 
 ## Assumptions
 
@@ -60,7 +61,7 @@ Acceptance criteria:
 2. Evidence is stored in repo artifacts (spec, checkpoint, and if applicable postmortem).
 3. Team can repeat the workflow without ad-hoc instructions.
 
-### M3: Capability Expansion
+### M3: Capability Expansion (Completed)
 
 1. Decide whether to add MCP tools for failure classification and incident logging.
 2. If approved, implement minimal versions with tests and contracts.
@@ -91,6 +92,6 @@ Acceptance criteria:
 
 ## Immediate Next Actions
 
-1. Confirm CI parity with local gate behavior after the latest workflow and scope-constraint updates.
-2. Decide whether to start M3 (`classify_failure`, `log_incident`) or hold the current toolset stable.
-3. If M3 is deferred, tag a stable baseline and continue collecting incident/process feedback from real usage.
+1. Calibrate failure classification for throttle/rate-limit incidents (for example `429`, `throttle`, `rate limiting`) and add regression tests.
+2. Add a documented escalation runbook showing how to collect and submit incident artifacts to Codex support.
+3. Define milestone M4 focused on repeated real-world usage feedback and classifier precision.
