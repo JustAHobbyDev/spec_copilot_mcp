@@ -246,7 +246,7 @@ Output:
 ### `start_interview`
 
 Inputs:
-- `project_root: str` (required)
+- `project_root: str` (optional; defaults to current working directory when omitted, empty, or `<repo-root>`)
 - `task_id: str` (required)
 - `objective: str` (required)
 - `layer: str` (optional; with `mode`, for example `direction`)

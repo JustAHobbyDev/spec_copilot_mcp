@@ -25,7 +25,7 @@ LAYER_MODE_TO_PHASE = {
 
 def start_interview(
     *,
-    project_root: str,
+    project_root: str = "",
     task_id: str,
     objective: str,
     layer: str = "",

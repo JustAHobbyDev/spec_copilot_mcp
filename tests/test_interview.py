@@ -129,3 +129,18 @@ def test_abort_interview_prevents_further_answers(
             section="Role",
             answer="Anything",
         )
+
+
+def test_start_interview_defaults_project_root_to_cwd(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(interview, "SESSION_INDEX_PATH", tmp_path / ".artifacts" / "session-index.json")
+    started = interview.start_interview(
+        task_id="task-a",
+        objective="Investigate workflow",
+        phase="discovery",
+    )
+    session_file = tmp_path / "specs" / "_sessions" / f"{started['session_id']}.json"
+    assert session_file.exists()

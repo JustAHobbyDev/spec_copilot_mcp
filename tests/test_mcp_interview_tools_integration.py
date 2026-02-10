@@ -67,7 +67,6 @@ def test_interview_tools_over_stdio(tmp_path: Path) -> None:
                 started_result = await session.call_tool(
                     "start_interview",
                     {
-                        "project_root": str(tmp_path),
                         "task_id": "static-blog-generator",
                         "objective": "Build a static blog generator",
                         "layer": "direction",

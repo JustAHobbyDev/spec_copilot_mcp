@@ -83,9 +83,9 @@ async def log_incident(
 
 @mcp.tool()
 async def start_interview(
-    project_root: str,
     task_id: str,
     objective: str,
+    project_root: str = "",
     layer: str = "",
     mode: str = "",
     phase: str = "",
