@@ -21,6 +21,19 @@ def test_classify_failure_fallback() -> None:
     assert "confidence" in result
 
 
+def test_classify_failure_rate_limit_signals() -> None:
+    result = classify_failure(
+        observed_failure=(
+            "Exceeded retry limit, last status: 429 Too Many Requests; "
+            "likely upstream throttling and rate limiting."
+        ),
+        violated_checks=[],
+        spec_excerpt="",
+    )
+    assert result["category"] == "C"
+    assert "429" in result["matched_signals"] or "too many requests" in result["matched_signals"]
+
+
 def test_log_incident_writes_markdown(tmp_path: Path) -> None:
     incident_dir = tmp_path / "incidents"
     result = log_incident(
