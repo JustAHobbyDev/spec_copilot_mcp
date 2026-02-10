@@ -44,6 +44,18 @@ If phase is unclear, stop and resolve phase first.
 3. Prefer falsifiable criteria over stylistic preferences.
 4. Keep specs concise but complete enough to prevent requirement invention.
 
+## Incident Response Loop
+
+When output quality fails, follow this sequence:
+
+1. Classify the failure using `support/specs/failure-taxonomy.md` (`A` through `G`).
+2. Identify violated linter checks and missing/weak spec rules.
+3. Update the relevant artifact (`spec`, `linter`, `style guide`, or `taxonomy`).
+4. Record the event with `support/specs/postmortem-template.md`.
+5. Re-run gates and tests before retrying implementation.
+
+Do not use blind retries as a corrective strategy.
+
 ## Codex-Specific Guidance
 
 Codex quality improves when the spec states:

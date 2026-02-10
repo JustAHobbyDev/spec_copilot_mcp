@@ -10,7 +10,7 @@ Local stdio MCP server for Codex that provides:
 ```bash
 cd <repo-root>
 uv sync --extra dev
-uv run pytest
+uv run python -m pytest
 ```
 
 ## Run the MCP Server Locally
@@ -41,6 +41,7 @@ Reference guides:
 - `support/specs/spec-style-guide.md`
 - `support/specs/spec-linter-checklist.md`
 - `support/specs/failure-taxonomy.md`
+- `support/specs/postmortem-template.md`
 - `support/specs/codex-spec-standard.md`
 
 ## Execution Gate
@@ -52,7 +53,7 @@ cd <repo-root>
 uv run python -m spec_copilot.gate \
   --spec-file specs/execution/my-task.md \
   --phase execution \
-  -- uv run pytest -q
+  -- uv run python -m pytest -q
 ```
 
 CI also enforces this for `specs/execution/*.md` via:

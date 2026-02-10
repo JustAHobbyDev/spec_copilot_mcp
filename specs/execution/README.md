@@ -14,7 +14,7 @@ Local gate + execution wrapper example:
 uv run python -m spec_copilot.gate \
   --spec-file specs/execution/my-task.md \
   --phase execution \
-  -- uv run pytest -q
+  -- uv run python -m pytest -q
 ```
 
 If lint fails, the command after `--` is not executed.

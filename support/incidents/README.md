@@ -13,3 +13,5 @@ Use this directory to track Codex incidents that may need escalation.
 2. Fill all identifying data exactly as shown in logs/UI.
 3. Add diagnosis and evidence checks performed.
 4. Keep a support-ready escalation block at the bottom.
+5. If the incident exposed a process failure, record a governance postmortem using:
+   - `support/specs/postmortem-template.md`

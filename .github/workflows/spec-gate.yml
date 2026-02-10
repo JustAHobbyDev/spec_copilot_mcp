@@ -18,7 +18,7 @@ jobs:
         run: uv sync --extra dev
 
       - name: Enforce privacy constraints
-        run: uv run pytest -q tests/test_privacy_constraints.py
+        run: uv run python -m pytest -q tests/test_privacy_constraints.py
 
       - name: Gate execution specs
         shell: bash

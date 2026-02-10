@@ -71,3 +71,4 @@ Then update this standard and templates.
 - Primary one-page control document: `support/specs/spec-style-guide.md`
 - Pre-flight execution gate: `support/specs/spec-linter-checklist.md`
 - Post-mortem mapping: `support/specs/failure-taxonomy.md`
+- Postmortem template: `support/specs/postmortem-template.md`
