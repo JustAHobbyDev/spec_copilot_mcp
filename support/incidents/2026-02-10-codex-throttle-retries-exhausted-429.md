@@ -5,6 +5,7 @@
 - Incident type: Unverifiable output (D)
 - User-visible error: `exceeded retry limit, last status: 429 Too Many Requests`
 - Status: open
+- Interpretation: treat as one-off anomaly unless recurrence is observed.
 - Date recorded: 2026-02-10
 
 ## Identifying Data
@@ -26,6 +27,7 @@
 - error observed in Codex TUI logs
 - server transport was stdio
 - classification category=D confidence=0.45
+- this incident is currently considered anomalous; escalate trend only if it happens again
 
 ## Support Escalation Snippet
 

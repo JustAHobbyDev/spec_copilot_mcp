@@ -5,6 +5,7 @@
 - Incident type: upstream API throttling (`429 Too Many Requests`)
 - User-visible error: `exceeded retry limit, last status: 429 Too Many Requests`
 - Status: transient; local MCP server remained healthy
+- Interpretation: treat as one-off anomaly unless recurrence is observed.
 - Date recorded: 2026-02-09
 
 ## Identifying Data
